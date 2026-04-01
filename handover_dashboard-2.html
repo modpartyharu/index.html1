@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인수인계서</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f8f8f6;--bg3:#f0f0ec;
+  --text:#111;--text2:#666;--text3:#aaa;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --blue:#1d4ed8;--blue-bg:#eff6ff;
+  --green:#15803d;
+  --red:#dc2626;
+  --radius:7px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1b1b19;--bg2:#242422;--bg3:#2d2d2b;
+    --text:#e2e2de;--text2:#888;--text3:#555;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+    --blue:#93c5fd;--blue-bg:#1e3a5f;
+    --green:#86efac;--red:#f87171;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:48px;border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:20}
+.topbar-title{font-size:14px;font-weight:600}
+.topbar-right{display:flex;gap:6px;align-items:center}
+.saved{font-size:11px;color:var(--green);display:none}
+
+/* TABS */
+.tabs-wrap{border-bottom:0.5px solid var(--border);background:var(--bg);position:sticky;top:48px;z-index:19}
+.shared-notice{background:var(--bg2);border-bottom:0.5px solid var(--border);padding:7px 20px;font-size:12px;color:var(--text2);display:none}
+.shared-notice b{color:var(--text)}
+.tabs-row{display:flex;align-items:stretch;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.tabs-row::-webkit-scrollbar{display:none}
+.tab-item{display:flex;align-items:center}
+.tab{padding:10px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);white-space:nowrap;user-select:none;transition:color 0.1s}
+.tab.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+.tab:hover:not(.active){color:var(--text)}
+.tab-x{display:none;font-size:12px;color:var(--text3);cursor:pointer;padding:0 5px 0 1px;margin-left:-8px}
+.tab-item:hover .tab-x{display:flex;align-items:center}
+.tab-x:hover{color:var(--red)}
+.tab-plus{padding:10px 12px;font-size:17px;color:var(--text3);cursor:pointer;user-select:none}
+.tab-plus:hover{color:var(--text)}
+
+/* MAIN LAYOUT */
+.main{padding:28px 20px;max-width:780px;margin:0 auto}
+.empty-msg{padding:80px 0;text-align:center;color:var(--text3);font-size:13px}
+
+/* POST LIST */
+.post-list{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+
+/* POST CARD */
+.post{border:0.5px solid var(--border);border-radius:var(--radius-lg);background:var(--bg);overflow:hidden}
+.post-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:0.5px solid var(--border);background:var(--bg2);cursor:pointer;user-select:none}
+.post-toggle{font-size:11px;color:var(--text3);transition:transform 0.15s;flex-shrink:0}
+.post-toggle.open{transform:rotate(90deg)}
+.post-title-input{flex:1;border:none;background:transparent;font-size:14px;font-weight:500;color:var(--text);outline:none;font-family:inherit;cursor:text}
+.post-title-input::placeholder{color:var(--text3)}
+.post-title-input[readonly]{cursor:pointer}
+.post-header-acts{display:flex;gap:4px;flex-shrink:0}
+
+/* POST BODY */
+.post-body{display:none;padding:14px 16px}
+.post-body.open{display:block}
+
+/* BLOCK LIST */
+.block-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+
+/* BLOCK */
+.blk{border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);overflow:hidden}
+.blk-head{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg2);border-bottom:0.5px solid var(--border)}
+.blk-type{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.4px;text-transform:uppercase}
+.blk-acts{display:flex;gap:3px}
+.blk-body{padding:10px 12px}
+
+/* BLOCK INPUTS */
+textarea{width:100%;border:none;background:transparent;font-size:13px;color:var(--text);resize:vertical;min-height:72px;outline:none;font-family:inherit;line-height:1.65}
+textarea.code-ta{font-family:'Menlo','Consolas','Monaco',monospace;font-size:12px;background:var(--bg2);padding:8px 10px;border-radius:var(--radius);min-height:90px}
+.field-row{display:flex;align-items:center;gap:10px;padding:2px 0}
+.field-lbl{font-size:11px;color:var(--text3);min-width:38px;font-weight:500;flex-shrink:0}
+input.fi{border:none;background:transparent;font-size:13px;color:var(--text);outline:none;font-family:inherit;width:100%}
+input.fi-url{color:var(--blue)}
+.img-ph{display:flex;align-items:center;justify-content:center;height:90px;background:var(--bg2);border-radius:var(--radius);border:1.5px dashed var(--border2);cursor:pointer;color:var(--text3);font-size:12px}
+.img-ph:hover{background:var(--bg3)}
+.blk-img{max-width:100%;border-radius:var(--radius);display:block}
+
+/* ACCOUNT BLOCK */
+.acc-head-row{display:grid;grid-template-columns:1fr 1fr 1.1fr auto;gap:6px;padding:0 0 5px;border-bottom:0.5px solid var(--border);margin-bottom:2px}
+.acc-hcell{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:0.4px;text-transform:uppercase}
+.acc-row{display:grid;grid-template-columns:1fr 1fr 1.1fr auto;gap:6px;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--border)}
+.acc-row:last-child{border-bottom:none}
+.acc-in{border:none;background:transparent;font-size:12px;color:var(--text);outline:none;font-family:inherit;width:100%;padding:2px 3px;border-radius:3px}
+.acc-in:focus{background:var(--bg2)}
+.acc-pw-in{font-family:'Menlo','Consolas','Monaco',monospace;letter-spacing:1px;font-size:12px}
+.acc-row-acts{display:flex;gap:3px;align-items:center;justify-content:flex-end}
+.eye{cursor:pointer;font-size:11px;color:var(--text3);padding:2px 5px;border-radius:3px;border:0.5px solid var(--border);user-select:none}
+.eye:hover{color:var(--text);background:var(--bg3)}
+.acc-empty{font-size:12px;color:var(--text3);padding:2px 0}
+
+/* ADD BLOCK INLINE */
+.add-block-row{display:flex;gap:5px;flex-wrap:wrap;padding-top:4px}
+
+/* BUTTONS */
+.btn{padding:5px 10px;font-size:12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text);cursor:pointer;font-family:inherit;transition:all 0.1s;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.97)}
+.btn-xs{padding:3px 7px;font-size:11px}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-primary:hover{opacity:0.82;background:var(--text)}
+.btn-blue{color:var(--blue);border-color:var(--blue);background:var(--blue-bg)}
+.btn-danger{color:var(--red);border-color:transparent}
+.btn-danger:hover{background:var(--bg2)}
+.btn-ghost{border-color:transparent;color:var(--text2)}
+.btn-ghost:hover{background:var(--bg2);color:var(--text)}
+
+/* ADD POST BUTTON */
+.add-post-btn{display:flex;align-items:center;gap:8px;padding:11px 16px;border:0.5px dashed var(--border2);border-radius:var(--radius-lg);color:var(--text3);font-size:13px;cursor:pointer;transition:all 0.1s;user-select:none;background:transparent;font-family:inherit;width:100%}
+.add-post-btn:hover{color:var(--text);border-color:var(--text3);background:var(--bg2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:12px;padding:8px 18px;border-radius:var(--radius);opacity:0;transition:opacity 0.15s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center;z-index:100}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:22px;width:90%;max-width:360px;max-height:90vh;overflow-y:auto}
+.modal-wide{max-width:440px}
+.modal h3{font-size:14px;font-weight:600;margin-bottom:14px}
+.modal-in{width:100%;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:13px;color:var(--text);background:var(--bg);outline:none;font-family:inherit;margin-bottom:12px}
+.modal-in:focus{border-color:var(--text)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.share-box{display:flex;gap:6px;margin-bottom:10px}
+.share-in{flex:1;padding:8px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:11px;color:var(--text2);background:var(--bg2);outline:none;font-family:'Menlo',monospace;overflow:hidden;text-overflow:ellipsis}
+.share-note{font-size:12px;color:var(--text3);line-height:1.6;margin-bottom:14px}
+.hist-item{padding:9px 0;border-bottom:0.5px solid var(--border)}
+.hist-item:last-child{border-bottom:none}
+.hist-action{font-size:12px}
+.hist-time{font-size:11px;color:var(--text3);margin-top:1px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title">인수인계서</span>
+  <div class="topbar-right">
+    <span class="saved" id="saved">저장됨</span>
+    <button class="btn btn-xs" onclick="openHistory()">히스토리</button>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="shared-notice" id="shared-notice">공유 링크로 접속 중 — <b id="shared-name"></b> 탭만 표시됩니다</div>
+  <div class="tabs-row" id="tabs-row"></div>
+</div>
+
+<div class="main" id="main">
+  <div class="empty-msg" id="empty-msg">상단 + 버튼으로 직원을 추가하세요</div>
+  <div id="emp-view" style="display:none">
+    <div class="post-list" id="post-list"></div>
+    <button class="add-post-btn" id="add-post-btn" onclick="addPost()">+ 게시글 추가</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div class="overlay" id="modal-emp">
+  <div class="modal">
+    <h3>직원 추가</h3>
+    <input class="modal-in" id="emp-name-in" type="text" placeholder="이름 입력..."
+      onkeydown="if(event.key==='Enter')confirmEmp()">
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal('modal-emp')">취소</button>
+      <button class="btn btn-primary" onclick="confirmEmp()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="overlay" id="modal-share">
+  <div class="modal modal-wide">
+    <h3>탭 링크 공유</h3>
+    <div class="share-box">
+      <input class="share-in" id="share-url" readonly>
+      <button class="btn btn-primary" onclick="copyText(document.getElementById('share-url').value)">복사</button>
+    </div>
+    <p class="share-note">이 링크로 접속하면 해당 직원 탭만 보이고 다른 탭은 접근할 수 없습니다.</p>
+    <div class="modal-btns"><button class="btn btn-primary" onclick="closeModal('modal-share')">닫기</button></div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="overlay" id="modal-hist">
+  <div class="modal modal-wide">
+    <h3>수정 히스토리</h3>
+    <div id="hist-list" style="max-height:360px;overflow-y:auto;margin-bottom:14px"></div>
+    <div class="modal-btns"><button class="btn btn-primary" onclick="closeModal('modal-hist')">닫기</button></div>
+  </div>
+</div>
+
+<script>
+var S={employees:[],current:null,history:[]};
+var KEY='handover_v5';
+var QS=new URLSearchParams(location.search);
+var sharedSlug=QS.get('tab');
+var isShared=!!sharedSlug;
+
+function load(){try{var d=localStorage.getItem(KEY);if(d)S=JSON.parse(d);}catch(e){}}
+function persist(action){
+  if(action){
+    var ts=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    S.history.unshift({ts:ts,action:action});
+    if(S.history.length>100)S.history=S.history.slice(0,100);
+  }
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  flashSaved();
+}
+function flashSaved(){
+  var b=document.getElementById('saved');
+  b.style.display='inline';
+  clearTimeout(b._t);
+  b._t=setTimeout(function(){b.style.display='none';},2000);
+}
+function slug(n){return encodeURIComponent(n);}
+function getEmp(){
+  if(isShared)return S.employees.find(function(e){return slug(e.name)===sharedSlug;})||null;
+  return S.current!==null?S.employees[S.current]:null;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+
+/* ── TABS ── */
+function renderTabs(){
+  var row=document.getElementById('tabs-row');
+  row.innerHTML='';
+  if(isShared)return;
+  S.employees.forEach(function(emp,i){
+    var item=document.createElement('div');item.className='tab-item';
+    var t=document.createElement('span');
+    t.className='tab'+(S.current===i?' active':'');
+    t.textContent=emp.name;t.title='더블클릭으로 이름 변경';
+    t.onclick=function(){selectEmp(i);};
+    t.ondblclick=function(){renameEmp(i);};
+    var x=document.createElement('span');
+    x.className='tab-x';x.textContent='×';x.title='삭제';
+    x.onclick=function(e){e.stopPropagation();deleteEmp(i);};
+    item.appendChild(t);item.appendChild(x);
+    row.appendChild(item);
+  });
+  var plus=document.createElement('span');
+  plus.className='tab-plus';plus.textContent='+';plus.title='직원 추가';
+  plus.onclick=openAddEmp;
+  row.appendChild(plus);
+}
+function selectEmp(i){S.current=i;renderTabs();renderView();}
+function deleteEmp(i){
+  if(!confirm('"'+S.employees[i].name+'" 직원을 삭제할까요?'))return;
+  var name=S.employees[i].name;
+  S.employees.splice(i,1);
+  if(S.current>=S.employees.length)S.current=S.employees.length-1;
+  if(S.employees.length===0)S.current=null;
+  persist('"'+name+'" 직원 삭제');
+  renderTabs();renderView();
+}
+function renameEmp(i){
+  var n=prompt('이름 변경:',S.employees[i].name);
+  if(n&&n.trim()){var old=S.employees[i].name;S.employees[i].name=n.trim();persist('"'+old+'" → "'+n.trim()+'" 이름 변경');renderTabs();}
+}
+function openAddEmp(){
+  document.getElementById('emp-name-in').value='';
+  openModal('modal-emp');
+  setTimeout(function(){document.getElementById('emp-name-in').focus();},80);
+}
+function confirmEmp(){
+  var name=document.getElementById('emp-name-in').value.trim();
+  if(!name)return;
+  S.employees.push({name:name,posts:[]});
+  closeModal('modal-emp');
+  persist('"'+name+'" 직원 추가');
+  selectEmp(S.employees.length-1);
+}
+
+/* ── VIEW ── */
+function renderView(){
+  var emptyMsg=document.getElementById('empty-msg');
+  var view=document.getElementById('emp-view');
+  var emp=getEmp();
+  if(!emp){emptyMsg.style.display='block';view.style.display='none';return;}
+  emptyMsg.style.display='none';view.style.display='block';
+  if(isShared)document.getElementById('add-post-btn').style.display='none';
+  renderPosts();
+}
+
+/* ── POSTS ── */
+function addPost(){
+  var emp=getEmp();if(!emp)return;
+  if(!emp.posts)emp.posts=[];
+  var post={id:uid(),title:'',blocks:[],open:true};
+  emp.posts.push(post);
+  persist('"'+emp.name+'" 게시글 추가');
+  renderPosts();
+  // focus title of new post
+  setTimeout(function(){
+    var el=document.getElementById('pt-'+post.id);
+    if(el)el.focus();
+  },60);
+}
+function removePost(pid){
+  var emp=getEmp();if(!emp)return;
+  var p=emp.posts.find(function(p){return p.id===pid;});
+  emp.posts=emp.posts.filter(function(p){return p.id!==pid;});
+  persist('"'+emp.name+'" 게시글 "'+(p?p.title||'제목없음':'')+'" 삭제');
+  renderPosts();
+}
+function togglePost(pid){
+  var emp=getEmp();if(!emp)return;
+  var p=emp.posts.find(function(p){return p.id===pid;});
+  if(p){p.open=!p.open;renderPosts();}
+}
+
+var titleTimers={};
+function updateTitle(pid,val){
+  var emp=getEmp();if(!emp)return;
+  var p=emp.posts.find(function(p){return p.id===pid;});
+  if(p)p.title=val;
+  // update toggle label without full re-render
+  var tog=document.getElementById('tog-'+pid);
+  if(tog&&p)tog.style.display='';
+  clearTimeout(titleTimers[pid]);
+  titleTimers[pid]=setTimeout(function(){persist('"'+emp.name+'" 게시글 제목 수정');},700);
+}
+
+function renderPosts(){
+  var emp=getEmp();
+  var list=document.getElementById('post-list');
+  list.innerHTML='';
+  if(!emp||!emp.posts)return;
+  emp.posts.forEach(function(post){
+    var el=document.createElement('div');el.className='post';
+    var isOpen=post.open!==false;
+    var delBtn=isShared?'':'<button class="btn btn-xs btn-danger" onclick="removePost(\''+post.id+'\')" title="게시글 삭제">삭제</button>';
+    var shareBtn=isShared?'':'<button class="btn btn-xs btn-blue" onclick="openShare()" title="링크 공유">공유</button>';
+    el.innerHTML=
+      '<div class="post-header" onclick="togglePost(\''+post.id+'\')">'
+        +'<span class="post-toggle'+(isOpen?' open':'')+'" id="tog-'+post.id+'">▶</span>'
+        +'<input class="post-title-input" id="pt-'+post.id+'" type="text" value="'+esc(post.title||'')+'" placeholder="제목 입력..." '
+          +(isShared?'readonly ':'' )
+          +'onclick="event.stopPropagation()" '
+          +'oninput="updateTitle(\''+post.id+'\',this.value)">'
+        +'<div class="post-header-acts" onclick="event.stopPropagation()">'+shareBtn+delBtn+'</div>'
+      +'</div>'
+      +'<div class="post-body'+(isOpen?' open':'')+'" id="pb-'+post.id+'">'
+        +renderBlocksHTML(post)
+        +(isShared?'':'<div class="add-block-row">'
+          +'<button class="btn btn-xs btn-ghost" onclick="addBlock(\''+post.id+'\',\'text\')">+ 텍스트</button>'
+          +'<button class="btn btn-xs btn-ghost" onclick="addBlock(\''+post.id+'\',\'code\')">+ 코드</button>'
+          +'<button class="btn btn-xs btn-ghost" onclick="addBlock(\''+post.id+'\',\'link\')">+ 링크</button>'
+          +'<button class="btn btn-xs btn-ghost" onclick="addBlock(\''+post.id+'\',\'image\')">+ 이미지</button>'
+          +'<button class="btn btn-xs btn-ghost" onclick="addBlock(\''+post.id+'\',\'account\')">+ 계정 정보</button>'
+          +'</div>')
+      +'</div>';
+    list.appendChild(el);
+  });
+}
+
+/* ── BLOCKS ── */
+var BL={text:'텍스트',code:'코드',link:'링크',image:'이미지',account:'계정 정보'};
+
+function addBlock(pid,type){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  if(!post.blocks)post.blocks=[];
+  post.blocks.push({id:uid(),type:type,content:'',label:'',url:'',accounts:[]});
+  persist('"'+emp.name+'" '+BL[type]+' 블록 추가');
+  renderPosts();
+}
+function removeBlock(pid,bid){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  post.blocks=post.blocks.filter(function(b){return b.id!==bid;});
+  persist('"'+emp.name+'" 블록 삭제');
+  renderPosts();
+}
+
+function renderBlocksHTML(post){
+  if(!post.blocks||!post.blocks.length)return'';
+  return'<div class="block-list">'+post.blocks.map(function(b){return renderOneBlock(post.id,b);}).join('')+'</div>';
+}
+
+function renderOneBlock(pid,b){
+  var delBtn=isShared?'':'<button class="btn btn-xs btn-danger" onclick="removeBlock(\''+pid+'\',\''+b.id+'\')">삭제</button>';
+  var copyBtn='<button class="btn btn-xs" onclick="copyBlock(\''+pid+'\',\''+b.id+'\')">복사</button>';
+  var body='';
+
+  if(b.type==='text'){
+    body=isShared
+      ?'<div style="font-size:13px;white-space:pre-wrap;line-height:1.65">'+(esc(b.content)||'<span style="color:var(--text3)">내용 없음</span>')+'</div>'
+      :'<textarea placeholder="내용 입력..." onchange="updateBlock(\''+pid+'\',\''+b.id+'\',\'content\',this.value)" oninput="liveBlock(\''+pid+'\',\''+b.id+'\',\'content\',this.value)">'+esc(b.content)+'</textarea>';
+  } else if(b.type==='code'){
+    body=isShared
+      ?'<pre style="font-family:\'Menlo\',monospace;font-size:12px;background:var(--bg2);padding:8px 10px;border-radius:var(--radius);overflow-x:auto;white-space:pre-wrap">'+esc(b.content)+'</pre>'
+      :'<textarea class="code-ta" placeholder="코드 입력..." onchange="updateBlock(\''+pid+'\',\''+b.id+'\',\'content\',this.value)" oninput="liveBlock(\''+pid+'\',\''+b.id+'\',\'content\',this.value)">'+esc(b.content)+'</textarea>';
+  } else if(b.type==='link'){
+    var openBtn=b.url?'<button class="btn btn-xs btn-blue" onclick="window.open(\''+esc(b.url)+'\',\'_blank\')">열기</button>':'';
+    body=isShared
+      ?'<div class="field-row"><span class="field-lbl">이름</span><span style="font-size:13px">'+(esc(b.label)||'-')+'</span></div>'
+        +'<div class="field-row" style="margin-top:3px"><span class="field-lbl">URL</span>'
+        +(b.url?'<a href="'+esc(b.url)+'" target="_blank" style="font-size:13px;color:var(--blue)">'+esc(b.url)+'</a>':'<span style="font-size:13px;color:var(--text3)">-</span>')+'</div>'
+      :'<div class="field-row"><span class="field-lbl">이름</span><input class="fi" type="text" value="'+esc(b.label)+'" placeholder="링크 이름..." onchange="updateBlock(\''+pid+'\',\''+b.id+'\',\'label\',this.value)" oninput="liveBlock(\''+pid+'\',\''+b.id+'\',\'label\',this.value)"></div>'
+        +'<div class="field-row" style="margin-top:3px"><span class="field-lbl">URL</span><input class="fi fi-url" type="url" value="'+esc(b.url)+'" placeholder="https://..." onchange="updateBlock(\''+pid+'\',\''+b.id+'\',\'url\',this.value)" oninput="liveBlock(\''+pid+'\',\''+b.id+'\',\'url\',this.value)"></div>';
+    return '<div class="blk">'
+      +'<div class="blk-head"><span class="blk-type">'+BL[b.type]+'</span><div class="blk-acts">'+openBtn+copyBtn+delBtn+'</div></div>'
+      +'<div class="blk-body">'+body+'</div>'
+      +'</div>';
+  } else if(b.type==='image'){
+    if(b.content){
+      var chg=isShared?'':'<div style="margin-top:8px;display:flex;gap:5px"><button class="btn btn-xs" onclick="triggerImg(\''+b.id+'\')">변경</button><button class="btn btn-xs btn-danger" onclick="clearImg(\''+pid+'\',\''+b.id+'\')">제거</button></div>';
+      body='<img class="blk-img" src="'+b.content+'">'+chg;
+    } else if(!isShared){
+      body='<div class="img-ph" onclick="triggerImg(\''+b.id+'\')">클릭해서 이미지 업로드</div>';
+    } else {
+      body='<span style="font-size:12px;color:var(--text3)">이미지 없음</span>';
+    }
+    body+='<input type="file" id="img-'+b.id+'" accept="image/*" style="display:none" onchange="handleImg(\''+pid+'\',\''+b.id+'\',this)">';
+    return '<div class="blk">'
+      +'<div class="blk-head"><span class="blk-type">'+BL[b.type]+'</span><div class="blk-acts">'+delBtn+'</div></div>'
+      +'<div class="blk-body">'+body+'</div>'
+      +'</div>';
+  } else if(b.type==='account'){
+    var addRowBtn=isShared?'':'<button class="btn btn-xs" onclick="addAccRow(\''+pid+'\',\''+b.id+'\')">+ 추가</button>';
+    body=renderAccBody(pid,b,isShared);
+    return '<div class="blk">'
+      +'<div class="blk-head"><span class="blk-type">'+BL[b.type]+'</span><div class="blk-acts">'+addRowBtn+delBtn+'</div></div>'
+      +'<div class="blk-body">'+body+'</div>'
+      +'</div>';
+  }
+
+  return '<div class="blk">'
+    +'<div class="blk-head"><span class="blk-type">'+BL[b.type]+'</span><div class="blk-acts">'+copyBtn+delBtn+'</div></div>'
+    +'<div class="blk-body">'+body+'</div>'
+    +'</div>';
+}
+
+function renderAccBody(pid,b,isShr){
+  var accs=b.accounts||[];
+  if(!accs.length)return'<div class="acc-empty">'+(isShr?'계정 없음':'+ 추가 버튼으로 계정을 입력하세요')+'</div>';
+  var head='<div class="acc-head-row"><span class="acc-hcell">서비스</span><span class="acc-hcell">아이디</span><span class="acc-hcell">비밀번호</span><span></span></div>';
+  var rows=accs.map(function(a,i){
+    var pwId='apw-'+b.id+'-'+i;
+    var eye='<span class="eye" onclick="togglePw(\''+pwId+'\')">보기</span>';
+    var cpBtn='<button class="btn btn-xs" onclick="copyText(\''+esc(a.pw||'')+'\')">복사</button>';
+    if(isShr){
+      return'<div class="acc-row">'
+        +'<span style="font-size:12px">'+esc(a.service||'-')+'</span>'
+        +'<span style="font-size:12px">'+esc(a.id||'-')+'</span>'
+        +'<div style="display:flex;align-items:center;gap:4px"><input class="acc-in acc-pw-in" id="'+pwId+'" type="password" value="'+esc(a.pw||'')+'" readonly>'+eye+'</div>'
+        +'<div class="acc-row-acts">'+cpBtn+'</div>'
+        +'</div>';
+    }
+    var del='<button class="btn btn-xs btn-danger" onclick="removeAccRow(\''+pid+'\',\''+b.id+'\','+i+')">삭제</button>';
+    return'<div class="acc-row">'
+      +'<input class="acc-in" placeholder="서비스" value="'+esc(a.service||'')+'" onchange="updateAcc(\''+pid+'\',\''+b.id+'\','+i+',\'service\',this.value)" oninput="liveAcc(\''+b.id+'\','+i+',\'service\',this.value)">'
+      +'<input class="acc-in" placeholder="아이디" value="'+esc(a.id||'')+'" onchange="updateAcc(\''+pid+'\',\''+b.id+'\','+i+',\'id\',this.value)" oninput="liveAcc(\''+b.id+'\','+i+',\'id\',this.value)">'
+      +'<div style="display:flex;align-items:center;gap:4px"><input class="acc-in acc-pw-in" id="'+pwId+'" type="password" placeholder="비밀번호" value="'+esc(a.pw||'')+'" onchange="updateAcc(\''+pid+'\',\''+b.id+'\','+i+',\'pw\',this.value)" oninput="liveAcc(\''+b.id+'\','+i+',\'pw\',this.value)">'+eye+'</div>'
+      +'<div class="acc-row-acts">'+cpBtn+del+'</div>'
+      +'</div>';
+  }).join('');
+  return'<div>'+head+rows+'</div>';
+}
+
+/* ── BLOCK DATA UPDATES ── */
+function liveBlock(pid,bid,field,val){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  var b=post.blocks.find(function(b){return b.id===bid;});
+  if(b)b[field]=val;
+}
+var blkTimers={};
+function updateBlock(pid,bid,field,val){
+  liveBlock(pid,bid,field,val);
+  var emp=getEmp();if(!emp)return;
+  clearTimeout(blkTimers[bid]);
+  blkTimers[bid]=setTimeout(function(){persist('"'+emp.name+'" 블록 내용 수정');},700);
+}
+function copyBlock(pid,bid){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  var b=post.blocks.find(function(b){return b.id===bid;});if(!b)return;
+  var text=b.type==='link'?(b.label||'')+'\n'+(b.url||''):b.content||'';
+  copyText(text);
+}
+function triggerImg(bid){var el=document.getElementById('img-'+bid);if(el)el.click();}
+function clearImg(pid,bid){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  var b=post.blocks.find(function(b){return b.id===bid;});
+  if(b){b.content='';persist('"'+emp.name+'" 이미지 제거');renderPosts();}
+}
+function handleImg(pid,bid,input){
+  var file=input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var emp=getEmp();if(!emp)return;
+    var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+    var b=post.blocks.find(function(b){return b.id===bid;});
+    if(b){b.content=e.target.result;persist('"'+emp.name+'" 이미지 첨부');renderPosts();}
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── ACCOUNT UPDATES ── */
+function liveAcc(bid,i,field,val){
+  var emp=getEmp();if(!emp)return;
+  emp.posts.forEach(function(p){
+    var b=p.blocks&&p.blocks.find(function(b){return b.id===bid;});
+    if(b&&b.accounts&&b.accounts[i])b.accounts[i][field]=val;
+  });
+}
+var accTimers={};
+function updateAcc(pid,bid,i,field,val){
+  liveAcc(bid,i,field,val);
+  var emp=getEmp();if(!emp)return;
+  var k=bid+i+field;
+  clearTimeout(accTimers[k]);
+  accTimers[k]=setTimeout(function(){persist('"'+emp.name+'" 계정 정보 수정');},700);
+}
+function addAccRow(pid,bid){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  var b=post.blocks.find(function(b){return b.id===bid;});if(!b)return;
+  if(!b.accounts)b.accounts=[];
+  b.accounts.push({service:'',id:'',pw:''});
+  persist('"'+emp.name+'" 계정 행 추가');
+  renderPosts();
+}
+function removeAccRow(pid,bid,i){
+  var emp=getEmp();if(!emp)return;
+  var post=emp.posts.find(function(p){return p.id===pid;});if(!post)return;
+  var b=post.blocks.find(function(b){return b.id===bid;});if(!b)return;
+  b.accounts.splice(i,1);
+  persist('"'+emp.name+'" 계정 행 삭제');
+  renderPosts();
+}
+function togglePw(id){var el=document.getElementById(id);if(el)el.type=el.type==='password'?'text':'password';}
+
+/* ── SHARE ── */
+function openShare(){
+  var emp=getEmp();if(!emp)return;
+  var base=location.href.split('?')[0];
+  document.getElementById('share-url').value=base+'?tab='+slug(emp.name);
+  openModal('modal-share');
+}
+
+/* ── HISTORY ── */
+function openHistory(){
+  var list=document.getElementById('hist-list');
+  list.innerHTML=S.history.length
+    ?S.history.map(function(h){return'<div class="hist-item"><div class="hist-action">'+esc(h.action)+'</div><div class="hist-time">'+h.ts+'</div></div>';}).join('')
+    :'<div style="font-size:12px;color:var(--text3);padding:10px 0">히스토리가 없습니다</div>';
+  openModal('modal-hist');
+}
+
+/* ── UTILS ── */
+function copyText(text){
+  navigator.clipboard.writeText(text).then(function(){showToast('복사됨');}).catch(function(){
+    var ta=document.createElement('textarea');ta.value=text;
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    showToast('복사됨');
+  });
+}
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');clearTimeout(t._t);
+  t._t=setTimeout(function(){t.classList.remove('show');},1400);
+}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});
+});
+
+/* ── INIT ── */
+load();
+if(isShared){
+  var notice=document.getElementById('shared-notice');
+  var emp=S.employees.find(function(e){return slug(e.name)===sharedSlug;});
+  if(emp){
+    notice.style.display='block';
+    document.getElementById('shared-name').textContent=emp.name;
+    S.current=S.employees.indexOf(emp);
+    renderView();
+  } else {
+    document.getElementById('main').innerHTML='<div class="empty-msg">유효하지 않은 링크이거나 데이터가 없습니다</div>';
+  }
+} else {
+  renderTabs();
+  if(S.current!==null&&S.employees[S.current]){renderView();}
+  else{S.current=null;}
+}
+</script>
+</body>
+</html>
